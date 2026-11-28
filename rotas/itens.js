@@ -7,6 +7,7 @@ const { exigirAutenticacao } = require('../middleware/autenticacao');
 const {
   consultarItens, consultarItem, cadastrarItem, atualizarItem, excluirItem, devolverItem
 } = require('../servicos/itens');
+const { solicitarDevolucao } = require('../servicos/solicitacoes');
 
 const router = express.Router();
 
@@ -32,6 +33,11 @@ router.put('/:id', exigirAutenticacao, (req, res, next) => {
 
 router.delete('/:id', exigirAutenticacao, (req, res, next) => {
   try { excluirItem(req.params.id, req.usuario.id); res.status(204).end(); }
+  catch (erro) { next(erro); }
+});
+
+router.post('/:id/solicitacoes', exigirAutenticacao, (req, res, next) => {
+  try { res.status(201).json({ solicitacao: solicitarDevolucao(req.params.id, req.usuario.id, req.body) }); }
   catch (erro) { next(erro); }
 });
 

@@ -2,11 +2,11 @@
 # FindIt — Sistema Web de Achados e Perdidos
 
 **Disciplina:** Linguagens e Tecnologias para Desenvolvimento WEB — AP2 (projeto individual).  
-**Status atual:** **ETAPA 3**: estrutura, autenticação, relatório administrativo, CRUD público/protegido de itens e devolução com verificação de proprietário. **Ainda não é o MVP completo**: rotas e telas de solicitações serão implementadas na etapa 4.  
+**Status atual:** **ETAPA 4**: autenticação, relatório, CRUD de itens, devolução protegida e solicitações de devolução com RN02 transacional, listas privadas e interface integrada. Restam revisão de experiência, testes finais e entrega.  
 **Prazo de entrega no AVA:** 07/12/2026, até 23h59.
 
 ## 1. O que o sistema faz e regra principal
-O FindIt permitirá cadastrar objetos encontrados, consultar itens e solicitar devoluções. O principal controle é que **apenas a pessoa que cadastrou um item poderá marcá-lo como devolvido**. Outra regra impede novas solicitações para itens já devolvidos. A regra RN01 está implementada em `servicos/itens.js`. A regra RN02, referente a bloquear novas solicitações de itens devolvidos, será implementada na etapa 4.
+O FindIt permitirá cadastrar objetos encontrados, consultar itens e solicitar devoluções. O principal controle é que **apenas a pessoa que cadastrou um item poderá marcá-lo como devolvido**. Outra regra impede novas solicitações para itens já devolvidos. RN01 está implementada em `servicos/itens.js`; RN02 está implementada em `servicos/solicitacoes.js` e `dados/solicitacoes.js`, com transação SQLite.
 
 ## 2. Atores e casos de uso
 - **Visitante:** consultar itens e cadastrar-se.
@@ -38,7 +38,7 @@ npm run seed
 npm start
 ```
 
-Abra **http://localhost:3000**. A tela deve informar `Servidor e banco conectados.` Acesse **http://localhost:3000/api/saude** e confira o JSON `{ "status": "ok", "projeto": "FindIt", "etapa": 2 }`. Use os formulários de cadastro e login na própria página.
+Abra **http://localhost:3000**. A tela deve informar `Servidor e banco conectados.` Acesse **http://localhost:3000/api/saude** e confira o JSON `{ "status": "ok", "projeto": "FindIt", "etapa": 4 }`. Use os formulários de cadastro e login na própria página.
 
 O banco local `findit.db` é criado automaticamente pelo seed e fica fora do Git. `npm run seed` pode ser executado novamente sem duplicar os dados de demonstração.
 
@@ -58,8 +58,7 @@ O banco local `findit.db` é criado automaticamente pelo seed e fica fora do Git
 **Importante:** o seed armazena apenas hashes bcrypt, não senhas em texto puro. Essas contas são fictícias. As contas podem ser usadas no formulário de login. **Não use essas senhas em produção.**
 
 ## 7. Contrato da API
-- **Implementado:** `GET /api/saude`, `POST /api/auth/cadastro`, `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/admin/relatorio`, `GET /api/itens`, `GET /api/itens/:id`, `POST /api/itens`, `PUT /api/itens/:id`, `DELETE /api/itens/:id`, `PATCH /api/itens/:id/devolver`.
-- **Planejado para etapa 4:** criar e consultar solicitacoes de devolucao.
+- **Implementado:** `GET /api/saude`, `POST /api/auth/cadastro`, `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/admin/relatorio`, `GET /api/itens`, `GET /api/itens/:id`, `POST /api/itens`, `PUT /api/itens/:id`, `DELETE /api/itens/:id`, `PATCH /api/itens/:id/devolver`, `POST /api/itens/:id/solicitacoes`, `GET /api/solicitacoes/minhas`, `GET /api/solicitacoes/recebidas`, `GET /api/solicitacoes/:id`.
 - **Tabela completa** (métodos, status e permissões): [`docs/CONTRATO_API.md`](docs/CONTRATO_API.md).
 
 ## 8. Modelo de dados
@@ -70,14 +69,14 @@ O banco local `findit.db` é criado automaticamente pelo seed e fica fora do Git
 
 ## 9. Regras de negócio e onde ficarão
 1. **RN01 — só o cadastrante marca o item como devolvido:** **implementada** em `servicos/itens.js`, usando ID obtido do JWT; violação retorna 403. A mudança de status e o encerramento de pedidos pendentes ocorrem em transação.
-2. **RN02 — item devolvido não recebe novas solicitações:** pendente de implementação transacional em `servicos/solicitacoes.js` na etapa 4; violação prevista retorna 409.
+2. **RN02 — item devolvido não recebe novas solicitações:** **implementada** em `servicos/solicitacoes.js` e `dados/solicitacoes.js`, com transação `IMMEDIATE`; violação retorna HTTP 409. Pedidos duplicados também recebem HTTP 409 (UNIQUE).
 
 Requisitos completos e critérios de teste: [`docs/REQUISITOS.md`](docs/REQUISITOS.md).
 
 ## 10. Medidas de segurança
 - **Já implementado:** `helmet()`, JSON limitado a 20 KB, mensagens genéricas nos erros HTTP, `textContent`, `.env` excluído do Git, hash bcrypt 12 rounds, JWT HS256 com validade de 2 horas, validação no servidor, SQL parametrizado, rate limit no login, middleware por papel e respostas 400/401/403/404/409/413/429.
 - **Agora implementado:** autorização por proprietário (IDOR) em cadastro/edicao/exclusao/devolucao de itens, com verificacao no servidor e transacoes SQLite.
-- **Ainda por implementar:** autorizacao por propriedade em solicitacoes e regra RN02 da etapa 4.
+- **Etapa 4:** listas de pedidos sempre filtradas pelo JWT, detalhe protegido contra IDOR e RN02 verificada antes da gravação na mesma transação.
 
 ## 11. Organização das pastas
 ```text
@@ -91,9 +90,9 @@ findit/
 ├── docs/           # requisitos, modelo e contrato da API
 ├── middleware/     # erros, autenticacao e verificacao de papel
 ├── publico/        # HTML/CSS/JS de autenticacao e CRUD de itens
-├── rotas/          # Router Express: auth, admin e itens
-├── servicos/       # autenticacao, relatorio e regras de itens
-└── testes/         # testes automatizados de autenticacao e itens
+├── rotas/          # Router Express: auth, admin, itens e solicitacoes
+├── servicos/       # autenticacao, relatorio, itens e solicitacoes
+└── testes/         # testes automatizados de autenticacao, itens e solicitacoes
 ```
 
 ## 12. Processo Git para projeto individual
@@ -102,7 +101,7 @@ Mesmo em trabalho individual, usar `main` (versão estável), `develop` (integra
 Ao terminar **todas** as etapas, colocar a versão final em `main`, criar a tag `ap2-entrega`, enviar a tag para o remoto e preencher o **formulário da AP2 no AVA** com repositório, hash do último commit e tema/regra principal.
 
 ## 13. Limitações atuais e previstas
-- **Agora:** autenticação, relatório, CRUD de itens e devolução funcionando. Solicitacoes ainda nao podem ser criadas pela interface/API (etapa 4).
+- **Agora:** autenticação, relatório, CRUD e solicitações implementados; validar testes completos e revisar a documentação de entrega.
 - **MVP acadêmico:** não inclui upload de fotos, chat, e-mail, verificação de identidade física ou rastreamento de localização.
 - Em uma implantação real, as credenciais demonstrativas devem ser removidas e o projeto deve usar HTTPS e segredo JWT forte.
 
@@ -120,7 +119,7 @@ node --test testes/autenticacao.test.js
 
 Os testes usam banco temporário separado e verificam: cadastro, papel fixo, senha em hash, email duplicado, credenciais inválidas, JWT e proteção do relatório.
 
-**Pendências:** etapa 4 implementará solicitacoes; etapas seguintes concluirão a interface e os testes ponta a ponta.
+**Pendências:** executar testes automatizados completos, revisar usabilidade e preparar a entrega no GitHub.
 
 ## 15. Etapa 3 — gerenciamento de itens encontrados
 
@@ -139,3 +138,19 @@ node --test testes/autenticacao.test.js testes/itens.test.js
 ```
 
 **Fluxo manual:** entre como usuario, cadastre um item, edite-o e marque-o como devolvido. Saia, entre com a outra conta e confirme que nao ha controles de gerenciamento para esse objeto. A ausencia do botao nao substitui o bloqueio HTTP 403 validado pelos testes.
+
+## 16. Etapa 4 — solicitações de devolução
+
+**Regra RN02:** itens já devolvidos não podem receber novas solicitações. A verificação do estado e o `INSERT` são executados na mesma transação SQLite `IMMEDIATE` para bloquear corridas; `UNIQUE(item_id, solicitante_id)` rejeita pedidos duplicados. O próprio cadastrante não pode solicitar seu item.
+
+**API:** `POST /api/itens/:id/solicitacoes` (JWT, mensagem de 5 a 500 caracteres); `GET /api/solicitacoes/minhas`, `GET /api/solicitacoes/recebidas` e `GET /api/solicitacoes/:id` (JWT). Os registros são filtrados por identidade do token; uma conta administradora não ganha acesso a pedidos de terceiros apenas por seu papel.
+
+**Interface:** entre como `admin@findit.local` e localize a **Garrafa preta** cadastrada por Pessoa Exemplo (ela ainda deve estar disponível). Clique em **Solicitar devolução**, escreva uma mensagem fictícia e envie; confira **Minhas solicitações**. Saia e entre como `usuario@findit.local` para consultar **Solicitações recebidas**. Como cadastrante da Garrafa preta, marque-a como devolvida: o pedido deverá passar de `pendente` para `encerrada`. O servidor rejeita pedidos novos com 409. **Atenção:** o `seed` já cria uma solicitação de Pessoa Exemplo para o `Chaveiro azul`; por isso, não use essa dupla de usuário/item para demonstrar uma primeira solicitação.
+
+**Testes das três etapas:**
+
+```powershell
+node --test testes/autenticacao.test.js testes/itens.test.js testes/solicitacoes.test.js
+```
+
+Os testes utilizam bancos temporários e não alteram `findit.db`. Confirme localmente o resumo `fail 0` antes do commit. Não execute `npm run seed` para corrigir testes; o seed apenas cria exemplos no banco local.

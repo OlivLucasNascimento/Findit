@@ -1,6 +1,6 @@
 /**
  * FindIt - entrada HTTP e composicao da API (camada de apresentacao/API).
- * Etapa 3: CRUD de itens e autorizacao por proprietario integrados a autenticacao.
+ * Etapa 4: solicitacoes de devolucao, RN02 transacional e privacidade dos pedidos.
  */
 require('dotenv').config();
 const path = require('node:path');
@@ -11,6 +11,7 @@ const { tratarErro, rotaNaoEncontrada } = require('./middleware/erros');
 const rotasAutenticacao = require('./rotas/autenticacao');
 const rotasAdmin = require('./rotas/admin');
 const rotasItens = require('./rotas/itens');
+const rotasSolicitacoes = require('./rotas/solicitacoes');
 
 const app = express();
 app.disable('x-powered-by');
@@ -23,7 +24,7 @@ app.get('/api/saude', (req, res, next) => {
     const banco = abrirBanco();
     try { banco.prepare('SELECT 1 FROM usuarios LIMIT 1').get(); }
     finally { banco.close(); }
-    res.status(200).json({ status: 'ok', projeto: 'FindIt', etapa: 3 });
+    res.status(200).json({ status: 'ok', projeto: 'FindIt', etapa: 4 });
   } catch (erro) {
     next(new Error('Banco nao inicializado. Execute npm run seed.'));
   }
@@ -32,6 +33,7 @@ app.get('/api/saude', (req, res, next) => {
 app.use('/api/auth', rotasAutenticacao);
 app.use('/api/admin', rotasAdmin);
 app.use('/api/itens', rotasItens);
+app.use('/api/solicitacoes', rotasSolicitacoes);
 app.use('/api', rotaNaoEncontrada);
 app.use(tratarErro);
 

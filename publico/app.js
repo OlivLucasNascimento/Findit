@@ -1,5 +1,5 @@
 /**
- * FindIt - integracao da interface de autenticacao e itens com a API (camada front-end).
+ * FindIt - integracao de autenticacao, itens e solicitacoes com a API (camada front-end).
  * Exibe estados de tela e usa textContent para nunca interpretar resposta da API como HTML.
  */
 const estadoApi = document.getElementById('estado-api');
@@ -19,6 +19,14 @@ const formularioItem = document.getElementById('form-item');
 const painelFormularioItem = document.getElementById('painel-formulario-item');
 const estadoFormItem = document.getElementById('estado-form-item');
 const botaoCancelarEdicao = document.getElementById('botao-cancelar-edicao');
+const painelSolicitacoes = document.getElementById('painel-solicitacoes');
+const formSolicitacao = document.getElementById('form-solicitacao');
+const estadoSolicitacao = document.getElementById('estado-solicitacao');
+const estadoMinhas = document.getElementById('estado-minhas');
+const estadoRecebidas = document.getElementById('estado-recebidas');
+const listaMinhas = document.getElementById('lista-minhas');
+const listaRecebidas = document.getElementById('lista-recebidas');
+let itensJaSolicitados = new Set();
 
 
 /** Atualiza mensagem sem inserir HTML externo ou nao confiavel. */
@@ -105,8 +113,12 @@ async function enviarLogin(evento) {
     tokenEmMemoria = dados.token;
     usuarioEmMemoria = dados.usuario;
     painelFormularioItem.hidden = false;
+    painelSolicitacoes.hidden = false;
+    itensJaSolicitados = new Set();
     cancelarEdicao();
-    consultarListaItens();
+    cancelarSolicitacao();
+    await atualizarSolicitacoes();
+    await consultarListaItens();
     painelUsuario.hidden = false;
     usuarioAtual.textContent = `${dados.usuario.nome} — perfil: ${dados.usuario.papel}`;
     botaoAdmin.hidden = dados.usuario.papel !== 'administrador';
@@ -118,6 +130,7 @@ async function enviarLogin(evento) {
     tokenEmMemoria = null;
     usuarioEmMemoria = null;
     painelFormularioItem.hidden = true;
+    painelSolicitacoes.hidden = true;
     painelUsuario.hidden = true;
     mostrarEstado(estadoLogin, erro.message, 'erro');
   } finally {
@@ -153,7 +166,12 @@ document.getElementById('botao-sair').addEventListener('click', () => {
   tokenEmMemoria = null;
   usuarioEmMemoria = null;
   painelFormularioItem.hidden = true;
+  painelSolicitacoes.hidden = true;
+  itensJaSolicitados = new Set();
+  listaMinhas.replaceChildren();
+  listaRecebidas.replaceChildren();
   cancelarEdicao();
+  cancelarSolicitacao();
   consultarListaItens();
   painelUsuario.hidden = true;
   mostrarEstado(estadoLogin, 'Sessão encerrada.');
@@ -218,6 +236,7 @@ async function executarAcaoItem(item, acao, botao) {
       await chamarApi(`/api/itens/${item.id}/devolver`, opcoesAutenticadas('PATCH'));
       mostrarEstado(estadoFormItem, 'Item marcado como devolvido.', 'sucesso');
     }
+    await atualizarSolicitacoes();
     await consultarListaItens();
   } catch (erro) {
     mostrarEstado(estadoItens, erro.message, 'erro');
@@ -259,6 +278,16 @@ function renderizarItem(item) {
     excluir.type = 'button';
     excluir.addEventListener('click', () => executarAcaoItem(item, 'excluir', excluir));
     acoes.append(excluir);
+    cartao.append(acoes);
+  } else if (tokenEmMemoria && item.status === 'disponivel') {
+    // A ocultacao ou desativacao do botao e apenas conveniencia visual.
+    // A regra RN02 e protegida pelo servidor, inclusive para chamadas diretas.
+    const acoes = criarElemento('div', 'acoes-item');
+    const solicitar = criarElemento('button', '', itensJaSolicitados.has(item.id) ? 'Pedido enviado' : 'Solicitar devolução');
+    solicitar.type = 'button';
+    solicitar.disabled = itensJaSolicitados.has(item.id);
+    solicitar.addEventListener('click', () => iniciarSolicitacao(item));
+    acoes.append(solicitar);
     cartao.append(acoes);
   }
   return cartao;
@@ -310,6 +339,109 @@ async function enviarItem(evento) {
     botao.disabled = false;
   }
 }
+
+/** Seleciona um item de terceiro sem enviar a solicitacao automaticamente. */
+function iniciarSolicitacao(item) {
+  if (!tokenEmMemoria || item.status !== 'disponivel' ||
+      item.cadastrado_por === usuarioEmMemoria?.id) return;
+  formSolicitacao.hidden = false;
+  document.getElementById('solicitacao-item-id').value = String(item.id);
+  document.getElementById('nome-item-solicitacao').textContent = `Solicitar: ${item.titulo}`;
+  document.getElementById('solicitacao-mensagem').value = '';
+  mostrarEstado(estadoSolicitacao, 'Escreva uma mensagem para o responsável do item.');
+  painelSolicitacoes.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/** Volta ao estado sem formulario de pedido e sem ID selecionado. */
+function cancelarSolicitacao() {
+  formSolicitacao.reset();
+  formSolicitacao.hidden = true;
+  document.getElementById('solicitacao-item-id').value = '';
+  document.getElementById('nome-item-solicitacao').textContent = '';
+  mostrarEstado(estadoSolicitacao, 'Selecione um item disponível para solicitar a devolução.');
+}
+
+/** Cria os cartoes de pedidos sem usar innerHTML com dados de usuarios. */
+function renderizarSolicitacao(pedido, recebida) {
+  const cartao = criarElemento('article', 'cartao-solicitacao');
+  cartao.append(criarElemento('strong', '', pedido.titulo_item));
+  cartao.append(criarElemento('p', `etiqueta-item ${pedido.status === 'encerrada' ? 'devolvido' : ''}`,
+    pedido.status === 'pendente' ? 'Pendente' : 'Encerrada'));
+  if (recebida) cartao.append(criarElemento('p', 'meta-item', `Solicitante: ${pedido.nome_solicitante}`));
+  cartao.append(criarElemento('p', '', pedido.mensagem));
+  cartao.append(criarElemento('p', 'meta-item', `Solicitado em: ${pedido.criado_em}`));
+  return cartao;
+}
+
+/** Carrega separadamente pedidos enviados e recebidos, com quatro estados. */
+async function atualizarSolicitacoes() {
+  if (!tokenEmMemoria) return;
+  const autorizacao = { headers: { Authorization: `Bearer ${tokenEmMemoria}` } };
+  mostrarEstado(estadoMinhas, 'Carregando minhas solicitações...');
+  mostrarEstado(estadoRecebidas, 'Carregando solicitações recebidas...');
+  listaMinhas.replaceChildren();
+  listaRecebidas.replaceChildren();
+  await Promise.all([
+    (async () => {
+      try {
+        const { solicitacoes } = await chamarApi('/api/solicitacoes/minhas', autorizacao);
+        itensJaSolicitados = new Set(solicitacoes.map(p => p.item_id));
+        if (!solicitacoes.length) {
+          mostrarEstado(estadoMinhas, 'Você ainda não enviou solicitações.');
+        } else {
+          for (const pedido of solicitacoes) listaMinhas.append(renderizarSolicitacao(pedido, false));
+          mostrarEstado(estadoMinhas, `${solicitacoes.length} solicitação(ões) enviada(s).`, 'sucesso');
+        }
+      } catch (erro) {
+        mostrarEstado(estadoMinhas, `Erro ao consultar pedidos: ${erro.message}`, 'erro');
+      }
+    })(),
+    (async () => {
+      try {
+        const { solicitacoes } = await chamarApi('/api/solicitacoes/recebidas', autorizacao);
+        if (!solicitacoes.length) {
+          mostrarEstado(estadoRecebidas, 'Seus itens ainda não receberam solicitações.');
+        } else {
+          for (const pedido of solicitacoes) listaRecebidas.append(renderizarSolicitacao(pedido, true));
+          mostrarEstado(estadoRecebidas, `${solicitacoes.length} solicitação(ões) recebida(s).`, 'sucesso');
+        }
+      } catch (erro) {
+        mostrarEstado(estadoRecebidas, `Erro ao consultar pedidos: ${erro.message}`, 'erro');
+      }
+    })()
+  ]);
+}
+
+/** Envia um unico pedido por clique, atualiza ambas as listas e os cartoes. */
+async function enviarSolicitacao(evento) {
+  evento.preventDefault();
+  const botao = document.getElementById('botao-enviar-solicitacao');
+  if (botao.disabled || !tokenEmMemoria) return;
+  const id = document.getElementById('solicitacao-item-id').value;
+  if (!id) return;
+  botao.disabled = true;
+  mostrarEstado(estadoSolicitacao, 'Enviando solicitação...');
+  try {
+    await chamarApi(`/api/itens/${id}/solicitacoes`, opcoesAutenticadas('POST', {
+      mensagem: document.getElementById('solicitacao-mensagem').value
+    }));
+    cancelarSolicitacao();
+    mostrarEstado(estadoSolicitacao, 'Solicitação enviada com sucesso.', 'sucesso');
+    await atualizarSolicitacoes();
+    await consultarListaItens();
+  } catch (erro) {
+    mostrarEstado(estadoSolicitacao, erro.message, 'erro');
+  } finally {
+    botao.disabled = false;
+  }
+}
+
+formSolicitacao.addEventListener('submit', enviarSolicitacao);
+document.getElementById('botao-cancelar-solicitacao').addEventListener('click', cancelarSolicitacao);
+document.getElementById('atualizar-solicitacoes').addEventListener('click', async () => {
+  await atualizarSolicitacoes();
+  await consultarListaItens();
+});
 
 formularioItem.addEventListener('submit', enviarItem);
 botaoCancelarEdicao.addEventListener('click', cancelarEdicao);

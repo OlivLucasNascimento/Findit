@@ -51,3 +51,17 @@ textarea:focus-visible, select:focus-visible { outline: 3px solid #67b9ac; outli
 .acoes-item button { padding: 8px 10px; font-size: .86rem; margin: 0; }
 .botoes-form { display: flex; flex-wrap: wrap; gap: 9px; }
 @media (max-width: 670px) { .filtros, .lista-itens { grid-template-columns: 1fr; } }
+
+/* Etapa 4: pedidos privados exibidos apenas na sessao autenticada. */
+#painel-solicitacoes { margin-top: 18px; }
+#form-solicitacao { background: #f2f8f6; border: 1px solid #d0e0dc; border-radius: 10px; padding: 16px; margin-top: 12px; }
+#nome-item-solicitacao { margin: 0 0 5px; font-weight: 700; }
+.grade-solicitacoes { margin: 18px 0 0; }
+.grade-solicitacoes h3 { font-size: 1rem; margin: 0; }
+.grade-solicitacoes .linha-topo { align-items: baseline; }
+.grade-solicitacoes button { padding: 7px 9px; font-size: .82rem; }
+.lista-solicitacoes { display: grid; gap: 9px; margin-top: 11px; }
+.cartao-solicitacao { border: 1px solid #d5e3e0; background: #fbfdfc; padding: 13px; border-radius: 9px; overflow-wrap: anywhere; }
+.cartao-solicitacao strong { display: block; }
+.cartao-solicitacao p { margin: 5px 0; font-size: .9rem; }
+.cartao-solicitacao .etiqueta-item { font-size: .85rem; }
