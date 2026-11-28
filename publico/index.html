@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- FindIt - interface de autenticacao e gerenciamento de itens - etapa 3 (camada front-end). -->
+<!-- FindIt - interface de autenticacao e gerenciamento de itens - etapa 4 (camada front-end). -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -11,10 +11,10 @@
 <body>
   <main class="container">
     <header class="cabecalho">
-      <p class="etapa">PROJETO ACADÊMICO · ETAPA 3</p>
+      <p class="etapa">PROJETO ACADÊMICO · ETAPA 4</p>
       <h1>FindIt</h1>
       <p class="subtitulo">Achados e Perdidos</p>
-      <p>Achados e perdidos com cadastro, login e gerenciamento de objetos encontrados.</p>
+      <p>Registre objetos encontrados e solicite a devolução de itens disponíveis.</p>
     </header>
 
     <section class="painel status-api" aria-live="polite">
@@ -71,6 +71,34 @@
       <div id="lista-itens" class="lista-itens" aria-live="polite"></div>
     </section>
 
+    <section id="painel-solicitacoes" class="painel" hidden aria-labelledby="titulo-solicitacoes">
+      <h2 id="titulo-solicitacoes">Solicitações de devolução</h2>
+      <p class="ajuda">Envie um pedido para objetos de outras pessoas; consulte os pedidos feitos e recebidos.</p>
+      <form id="form-solicitacao" hidden>
+        <p id="nome-item-solicitacao" class="nome-alvo"></p>
+        <input id="solicitacao-item-id" type="hidden" />
+        <label for="solicitacao-mensagem">Por que você acredita que o objeto é seu?</label>
+        <textarea id="solicitacao-mensagem" minlength="5" maxlength="500" rows="3" required placeholder="Descreva características que ajudem a identificar o objeto."></textarea>
+        <div class="botoes-form">
+          <button id="botao-enviar-solicitacao" type="submit">Enviar solicitação</button>
+          <button id="botao-cancelar-solicitacao" type="button" class="botao-secundario">Cancelar</button>
+        </div>
+      </form>
+      <p id="estado-solicitacao" role="status" class="estado" aria-live="polite">Selecione um item disponível para solicitar a devolução.</p>
+      <div class="grade grade-solicitacoes">
+        <div>
+          <div class="linha-topo"><h3>Minhas solicitações</h3><button id="atualizar-solicitacoes" type="button" class="botao-secundario">Atualizar</button></div>
+          <p id="estado-minhas" class="estado" role="status" aria-live="polite"></p>
+          <div id="lista-minhas" class="lista-solicitacoes"></div>
+        </div>
+        <div>
+          <h3>Solicitações recebidas</h3>
+          <p id="estado-recebidas" class="estado" role="status" aria-live="polite"></p>
+          <div id="lista-recebidas" class="lista-solicitacoes"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="painel-formulario-item" class="painel" hidden>
       <h2 id="titulo-formulario-item">Cadastrar item encontrado</h2>
       <form id="form-item">
@@ -88,7 +116,7 @@
       <p id="estado-form-item" role="status" class="estado" aria-live="polite">Preencha os dados do item.</p>
     </section>
 
-    <p class="nota">Próxima etapa: solicitações de devolução. Somente o cadastrante pode marcar um item como devolvido.</p>
+    <p class="nota">Regras do servidor: apenas o cadastrante marca o item como devolvido; itens devolvidos não recebem novos pedidos.</p>
   </main>
 </body>
 </html>

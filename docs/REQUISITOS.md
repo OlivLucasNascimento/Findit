@@ -7,18 +7,18 @@ Permitir que pessoas registrem objetos encontrados e que interessados solicitem 
 ## Atores
 - **Visitante:** consulta a lista pública de itens e seus detalhes; pode criar conta.
 - **Usuário autenticado:** cadastra e gerencia **seus próprios** itens, solicita a devolução de itens disponíveis e consulta suas solicitações.
-- **Administrador:** possui as funções de usuário e visualiza relatório e solicitações globais. **Não pode** marcar como devolvido um item cadastrado por outra pessoa.
+- **Administrador:** possui as funções de usuário e visualiza um relatório agregado de totais. **Não pode** marcar como devolvido um item cadastrado por outra pessoa.
 
 ## Casos de uso mínimos
 1. Criar conta, autenticar-se e obter token JWT.
 2. Cadastrar, consultar, atualizar e excluir itens (CRUD completo).
 3. Solicitar devolução de item disponível; consultar solicitações feitas e recebidas.
 4. Marcar item próprio como devolvido.
-5. Consultar painel administrativo com contagens por status.
+5. Consultar painel administrativo com contagens totais.
 
 ## Regras obrigatórias verificadas no SERVIDOR
 - **RN01 — propriedade:** apenas o valor `cadastrado_por` do item, comparado ao ID do JWT validado, autoriza marcar como `devolvido`. Outro usuário recebe HTTP 403, independentemente do papel. A UI não é a barreira de segurança.
-- **RN02 — estado:** item com status `devolvido` rejeita nova solicitação (HTTP 409). A checagem e a gravação serão atômicas, para evitar corridas entre devolução e solicitação.
+- **RN02 — estado:** item com status `devolvido` rejeita nova solicitação (HTTP 409). A checagem e a gravação são atômicas, para evitar corridas entre devolução e solicitação.
 
 ## Regras complementares simples
 - Um mesmo usuário não solicita o mesmo item duas vezes: `UNIQUE(item_id, solicitante_id)` reforça a validação do servidor.
@@ -45,8 +45,9 @@ Permitir que pessoas registrem objetos encontrados e que interessados solicitem 
 4. O banco impede um pedido duplicado pela restrição `UNIQUE`.
 5. O relatório usa `JOIN` e uma consulta de agregação `COUNT`.
 
-## Situacao apos a Etapa 3
-- **Concluido:** cadastro/login JWT, dois papeis, CRUD de `itens`, filtro publico, JOIN/COUNT da listagem e regra RN01 no servidor (`servicos/itens.js`).
-- **Pendente:** criacao e consulta de `solicitacoes` e a regra RN02 no servidor (Etapa 4).
-- **Defesa IDOR implementada:** edicao, exclusao e devolucao usam ID do token e conferem `itens.cadastrado_por`, inclusive para administradores.
-- **Transacao aplicada:** a devolucao altera status do item e encerra solicitacoes pendentes na mesma transacao SQLite.
+## Situação após a Etapa 4
+- **Concluído:** cadastro/login JWT, dois papéis, CRUD de itens, listagem com JOIN/COUNT, RN01, criação e consultas de solicitações e RN02 no servidor.
+- **RN02 transacional:** `servicos/solicitacoes.js` valida item `disponivel` e `dados/solicitacoes.js` verifica/grava com transação `IMMEDIATE`; solicitações duplicadas retornam HTTP 409 pela restrição UNIQUE.
+- **Privacidade e IDOR:** somente solicitante ou cadastrante veem um pedido; as listas filtram os dados pela identidade do JWT, sem aceitar IDs de terceiros em parâmetros.
+- **Encerramento:** devolução de item próprio fecha todas as solicitações pendentes na mesma transação (`servicos/itens.js`).
+- **Ainda pendente:** revisão visual, testes completos, documentação final e fluxo de entrega/merge para `main` nas próximas etapas.

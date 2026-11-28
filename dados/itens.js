@@ -88,11 +88,14 @@ function inserirItem(campos, autorId) {
 function modificarItemTransacional(id, operacao) {
   const banco = abrirBanco();
   try {
+    banco.pragma('busy_timeout = 5000');
     const transacao = banco.transaction(() => {
       const item = banco.prepare('SELECT id, cadastrado_por, status FROM itens WHERE id = ?').get(id);
       operacao(banco, item);
     });
-    transacao();
+    // IMMEDIATE serializa alteracoes do item com novos pedidos da RN02.
+    // Evita uma devolucao concorrer com um INSERT que viu estado antigo.
+    transacao.immediate();
   } finally { banco.close(); }
 }
 
