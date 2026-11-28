@@ -2,11 +2,11 @@
 # FindIt — Sistema Web de Achados e Perdidos
 
 **Disciplina:** Linguagens e Tecnologias para Desenvolvimento WEB — AP2 (projeto individual).  
-**Status atual:** **ETAPA 2**: ambiente, banco, seed, cadastro, login com bcrypt/JWT, perfil autenticado e relatório protegido para administradores. **Ainda não é o MVP completo** (itens/solicitações são próximas etapas).  
+**Status atual:** **ETAPA 3**: estrutura, autenticação, relatório administrativo, CRUD público/protegido de itens e devolução com verificação de proprietário. **Ainda não é o MVP completo**: rotas e telas de solicitações serão implementadas na etapa 4.  
 **Prazo de entrega no AVA:** 07/12/2026, até 23h59.
 
 ## 1. O que o sistema faz e regra principal
-O FindIt permitirá cadastrar objetos encontrados, consultar itens e solicitar devoluções. O principal controle é que **apenas a pessoa que cadastrou um item poderá marcá-lo como devolvido**. Outra regra impede novas solicitações para itens já devolvidos. Essas regras serão verificadas na camada de serviços das próximas etapas. A etapa 2 já protege autenticação e papéis.
+O FindIt permitirá cadastrar objetos encontrados, consultar itens e solicitar devoluções. O principal controle é que **apenas a pessoa que cadastrou um item poderá marcá-lo como devolvido**. Outra regra impede novas solicitações para itens já devolvidos. A regra RN01 está implementada em `servicos/itens.js`. A regra RN02, referente a bloquear novas solicitações de itens devolvidos, será implementada na etapa 4.
 
 ## 2. Atores e casos de uso
 - **Visitante:** consultar itens e cadastrar-se.
@@ -58,25 +58,26 @@ O banco local `findit.db` é criado automaticamente pelo seed e fica fora do Git
 **Importante:** o seed armazena apenas hashes bcrypt, não senhas em texto puro. Essas contas são fictícias. As contas podem ser usadas no formulário de login. **Não use essas senhas em produção.**
 
 ## 7. Contrato da API
-- **Implementado agora:** `GET /api/saude`, `POST /api/auth/cadastro`, `POST /api/auth/login`, `GET /api/auth/me` e `GET /api/admin/relatorio` (somente administrador).
-- **Rotas planejadas:** CRUD de itens, solicitações e devolução.
+- **Implementado:** `GET /api/saude`, `POST /api/auth/cadastro`, `POST /api/auth/login`, `GET /api/auth/me`, `GET /api/admin/relatorio`, `GET /api/itens`, `GET /api/itens/:id`, `POST /api/itens`, `PUT /api/itens/:id`, `DELETE /api/itens/:id`, `PATCH /api/itens/:id/devolver`.
+- **Planejado para etapa 4:** criar e consultar solicitacoes de devolucao.
 - **Tabela completa** (métodos, status e permissões): [`docs/CONTRATO_API.md`](docs/CONTRATO_API.md).
 
 ## 8. Modelo de dados
 - Tabelas `usuarios`, `itens`, `solicitacoes`, com PK/FK/NOT NULL/UNIQUE/CHECK.
 - Esquema executável: [`dados/schema.sql`](dados/schema.sql).
 - Relações e escolhas: [`docs/MODELO_DADOS.md`](docs/MODELO_DADOS.md).
-- JOIN e agregação planejados: [`dados/consultas_exemplo.sql`](dados/consultas_exemplo.sql).
+- JOIN com usuarios, LEFT JOIN com solicitacoes e agregacao COUNT/GROUP BY ja implementados em `dados/itens.js`; exemplos adicionais: [`dados/consultas_exemplo.sql`](dados/consultas_exemplo.sql).
 
 ## 9. Regras de negócio e onde ficarão
-1. **RN01 — só o cadastrante marca o item como devolvido:** a verificação será feita no serviço de itens (a implementar), usando o ID vindo do JWT; violação retorna 403.
-2. **RN02 — item devolvido não recebe novas solicitações:** verificação transacional no serviço de solicitações (a implementar); violação retorna 409.
+1. **RN01 — só o cadastrante marca o item como devolvido:** **implementada** em `servicos/itens.js`, usando ID obtido do JWT; violação retorna 403. A mudança de status e o encerramento de pedidos pendentes ocorrem em transação.
+2. **RN02 — item devolvido não recebe novas solicitações:** pendente de implementação transacional em `servicos/solicitacoes.js` na etapa 4; violação prevista retorna 409.
 
 Requisitos completos e critérios de teste: [`docs/REQUISITOS.md`](docs/REQUISITOS.md).
 
 ## 10. Medidas de segurança
 - **Já implementado:** `helmet()`, JSON limitado a 20 KB, mensagens genéricas nos erros HTTP, `textContent`, `.env` excluído do Git, hash bcrypt 12 rounds, JWT HS256 com validade de 2 horas, validação no servidor, SQL parametrizado, rate limit no login, middleware por papel e respostas 400/401/403/404/409/413/429.
-- **Ainda por implementar:** autorização por proprietário (IDOR) em itens/solicitações e regras de negócio de devolução.
+- **Agora implementado:** autorização por proprietário (IDOR) em cadastro/edicao/exclusao/devolucao de itens, com verificacao no servidor e transacoes SQLite.
+- **Ainda por implementar:** autorizacao por propriedade em solicitacoes e regra RN02 da etapa 4.
 
 ## 11. Organização das pastas
 ```text
@@ -89,10 +90,10 @@ findit/
 ├── dados/          # SQLite, esquema, seed e consultas
 ├── docs/           # requisitos, modelo e contrato da API
 ├── middleware/     # erros, autenticacao e verificacao de papel
-├── publico/        # HTML, CSS e JS; formularios de login e cadastro
-├── rotas/          # Router do Express para autenticacao e admin
-├── servicos/       # validacao, hash, JWT e relatorio
-└── testes/         # testes automatizados de autenticacao
+├── publico/        # HTML/CSS/JS de autenticacao e CRUD de itens
+├── rotas/          # Router Express: auth, admin e itens
+├── servicos/       # autenticacao, relatorio e regras de itens
+└── testes/         # testes automatizados de autenticacao e itens
 ```
 
 ## 12. Processo Git para projeto individual
@@ -101,7 +102,7 @@ Mesmo em trabalho individual, usar `main` (versão estável), `develop` (integra
 Ao terminar **todas** as etapas, colocar a versão final em `main`, criar a tag `ap2-entrega`, enviar a tag para o remoto e preencher o **formulário da AP2 no AVA** com repositório, hash do último commit e tema/regra principal.
 
 ## 13. Limitações atuais e previstas
-- **Agora:** API de autenticação, relatório administrativo simples, banco/seed e página de login/cadastro. Ainda não há CRUD de itens nem solicitações/devolução operantes.
+- **Agora:** autenticação, relatório, CRUD de itens e devolução funcionando. Solicitacoes ainda nao podem ser criadas pela interface/API (etapa 4).
 - **MVP acadêmico:** não inclui upload de fotos, chat, e-mail, verificação de identidade física ou rastreamento de localização.
 - Em uma implantação real, as credenciais demonstrativas devem ser removidas e o projeto deve usar HTTPS e segredo JWT forte.
 
@@ -119,4 +120,22 @@ node --test testes/autenticacao.test.js
 
 Os testes usam banco temporário separado e verificam: cadastro, papel fixo, senha em hash, email duplicado, credenciais inválidas, JWT e proteção do relatório.
 
-**Pendências:** etapas seguintes implementarão autorização de propriedade (IDOR), CRUD de itens, solicitações, telas completas e integração ponta a ponta.
+**Pendências:** etapa 4 implementará solicitacoes; etapas seguintes concluirão a interface e os testes ponta a ponta.
+
+## 15. Etapa 3 — gerenciamento de itens encontrados
+
+**Rotas implementadas:** `GET /api/itens`, `GET /api/itens/:id`, `POST /api/itens`, `PUT /api/itens/:id`, `DELETE /api/itens/:id` e `PATCH /api/itens/:id/devolver`.
+
+- A listagem e publica e permite filtrar por `busca` (ate 80 caracteres) e por `status` (`disponivel`, `devolvido` ou vazio). Mostra ate 100 itens.
+- Para cadastrar, editar, excluir ou devolver, a interface exige login; o servidor confere o JWT e a propriedade do objeto independentemente dos botoes mostrados.
+- `cadastrado_por` e `status` nao sao controlados pelo cliente: o primeiro vem do token e o segundo so e alterado pela rota de devolucao.
+- A devolucao exige ser o proprietario (RN01) e encerra solicitacoes pendentes na mesma transacao. Editar itens ja devolvidos ou excluir itens com solicitacoes retorna 409.
+- A listagem usa `JOIN` e `LEFT JOIN` com `COUNT`/`GROUP BY`. O frontend apresenta carregamento, vazio, sucesso e erro; textos da API entram via `textContent` e os botoes evitam clique duplo.
+
+**Testes automatizados isolados:**
+
+```powershell
+node --test testes/autenticacao.test.js testes/itens.test.js
+```
+
+**Fluxo manual:** entre como usuario, cadastre um item, edite-o e marque-o como devolvido. Saia, entre com a outra conta e confirme que nao ha controles de gerenciamento para esse objeto. A ausencia do botao nao substitui o bloqueio HTTP 403 validado pelos testes.

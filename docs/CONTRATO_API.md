@@ -1,7 +1,7 @@
-<!-- FindIt - contrato HTTP atualizado na etapa 2; rotas futuras ainda sinalizadas. -->
+<!-- FindIt - contrato HTTP atualizado na etapa 3: CRUD e devolucao; solicitacoes futuras. -->
 # FindIt — contrato inicial da API
 
-> **Status de desenvolvimento:** autenticação e relatório administrativo estão funcionando na etapa 2. As rotas de itens e solicitações permanecem planejadas para etapas posteriores.
+> **Status de desenvolvimento:** autenticacao, relatorio administrativo e CRUD de itens (inclusive devolucao protegida) estao implementados. A criacao e a consulta de solicitacoes serao desenvolvidas na etapa 4.
 
 | Método | Rota | Papel/permissão | Respostas esperadas | Situação |
 |---|---|---|---|---|
@@ -9,12 +9,12 @@
 | POST | `/api/auth/cadastro` | Público; papel fixado em `usuario` | 201, 400, 409 | **Implementada** |
 | POST | `/api/auth/login` | Público | 200, 400, 401, 429 | **Implementada** |
 | GET | `/api/auth/me` | JWT válido | 200, 401 | **Implementada** |
-| GET | `/api/itens` | Público | 200 | Planejada |
-| GET | `/api/itens/:id` | Público | 200, 404 | Planejada |
-| POST | `/api/itens` | Autenticado | 201, 400, 401 | Planejada |
-| PUT | `/api/itens/:id` | Dono do item | 200, 400, 401, 403, 404 | Planejada |
-| DELETE | `/api/itens/:id` | Dono; sem solicitações | 204, 401, 403, 404, 409 | Planejada |
-| PATCH | `/api/itens/:id/devolver` | **Somente o cadastrante** | 200, 401, 403, 404, 409 | Planejada |
+| GET | `/api/itens` | Público; filtros `busca`, `status` | 200, 400 | **Implementada** |
+| GET | `/api/itens/:id` | Público | 200, 400, 404 | **Implementada** |
+| POST | `/api/itens` | Autenticado; autor vem do token | 201, 400, 401 | **Implementada** |
+| PUT | `/api/itens/:id` | Dono do item disponível | 200, 400, 401, 403, 404, 409 | **Implementada** |
+| DELETE | `/api/itens/:id` | Dono; sem solicitações | 204, 400, 401, 403, 404, 409 | **Implementada** |
+| PATCH | `/api/itens/:id/devolver` | **Somente o cadastrante** | 200, 400, 401, 403, 404, 409 | **Implementada** |
 | POST | `/api/itens/:id/solicitacoes` | Autenticado; item disponível | 201, 400, 401, 404, 409 | Planejada |
 | GET | `/api/solicitacoes/minhas` | Autenticado; apenas as próprias | 200, 401 | Planejada |
 | GET | `/api/solicitacoes/recebidas` | Autenticado; apenas itens próprios | 200, 401 | Planejada |
@@ -27,6 +27,14 @@
 **POST `/api/auth/login`:** `{ "email": "ana@example.com", "senha": "..." }`. Sucesso: `{ "token": "...", "usuario": { "id": 1, "nome": "Ana", "email": "ana@example.com", "papel": "usuario" } }`. JWT expira após 2 horas; envie `Authorization: Bearer TOKEN` nas rotas protegidas.
 
 **GET `/api/auth/me`:** exige JWT e devolve `{ "usuario": { "id": 1, "nome": "Ana", "email": "ana@example.com", "papel": "usuario" } }`.
+
+**GET `/api/itens?busca=chaveiro&status=disponivel`:** retorna `{ "itens": [...] }`. Cada item inclui `nome_cadastrante` e `total_solicitacoes`, calculados com `JOIN` e `COUNT`. A resposta limita-se aos 100 registros mais recentes por ID.
+
+**GET `/api/itens/:id`:** retorna `{ "item": {...} }` ou 404.
+
+**PUT `/api/itens/:id`:** recebe os mesmos quatro campos do POST; apenas o cadastrante pode atualizar um item ainda disponível. Alterações em `cadastrado_por` e `status` pelo JSON são ignoradas.
+
+**DELETE `/api/itens/:id`:** exige cadastrante e ausência de solicitações; sucesso sem corpo HTTP 204.
 
 **GET `/api/admin/relatorio`:** exige JWT e perfil `administrador`; devolve `{ "resumo": { "usuarios": 2, "itens": 2, "solicitacoes": 1 } }` (contagens variam conforme o banco).
 
@@ -43,6 +51,6 @@
 
 **Interpretação dos códigos:** `400` entrada inválida; `401` falta/erro de autenticação; `403` sem permissão; `404` recurso ausente; `409` conflito com regra de negócio; `429` tentativas de login excessivas; `500` falha inesperada.
 
-## Consultas previstas
+## Consultas relacionais
 - `JOIN` de `solicitacoes`, `itens` e `usuarios` para listar pedidos com titulo e solicitante.
-- `LEFT JOIN` + `COUNT` + `GROUP BY` para contar solicitações por item (arquivo `dados/consultas_exemplo.sql`).
+- `JOIN` com `usuarios` e `LEFT JOIN` com `solicitacoes`, seguidos por `COUNT`/`GROUP BY`, implementados em `dados/itens.js` para a listagem e consulta de detalhes. A consulta complementar consta em `dados/consultas_exemplo.sql`.

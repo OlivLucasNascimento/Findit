@@ -44,3 +44,9 @@ Permitir que pessoas registrem objetos encontrados e que interessados solicitem 
 3. Um usuário tenta solicitar um item devolvido: **409**.
 4. O banco impede um pedido duplicado pela restrição `UNIQUE`.
 5. O relatório usa `JOIN` e uma consulta de agregação `COUNT`.
+
+## Situacao apos a Etapa 3
+- **Concluido:** cadastro/login JWT, dois papeis, CRUD de `itens`, filtro publico, JOIN/COUNT da listagem e regra RN01 no servidor (`servicos/itens.js`).
+- **Pendente:** criacao e consulta de `solicitacoes` e a regra RN02 no servidor (Etapa 4).
+- **Defesa IDOR implementada:** edicao, exclusao e devolucao usam ID do token e conferem `itens.cadastrado_por`, inclusive para administradores.
+- **Transacao aplicada:** a devolucao altera status do item e encerra solicitacoes pendentes na mesma transacao SQLite.
