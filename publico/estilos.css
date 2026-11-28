@@ -1,4 +1,4 @@
-/* FindIt - estilos da interface de cadastro e login (camada front-end). */
+/* FindIt - estilos da interface de autenticacao e gerenciamento de itens (camada front-end). */
 :root { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #18324b; background: #edf3f2; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -31,3 +31,23 @@ button:disabled { opacity: .6; cursor: wait; }
 .estado[data-tipo="sucesso"] { color: #086e46; font-weight: 650; }
 .nota { margin-top: 20px; }
 @media (max-width: 670px) { .grade { grid-template-columns: 1fr; } .container { padding-top: 25px; } }
+
+/* Lista publica acessivel sem login, com controles de gerenciamento por proprietario. */
+#painel-itens { margin-top: 18px; }
+#painel-formulario-item { margin-top: 18px; }
+textarea, select { padding: 11px 12px; border: 1px solid #abc3c2; border-radius: 8px; font: inherit; width: 100%; background: #fff; }
+textarea:focus-visible, select:focus-visible { outline: 3px solid #67b9ac; outline-offset: 2px; }
+.filtros { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.filtros > div { display: grid; gap: 8px; }
+.filtros button { margin: 0; }
+.lista-itens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.cartao-item { border: 1px solid #d5e3e0; border-radius: 10px; padding: 16px; background: #fbfdfc; overflow-wrap: anywhere; }
+.cartao-item h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.cartao-item p { margin: 6px 0; }
+.meta-item { color: #536777; font-size: .82rem; }
+.etiqueta-item { color: #07594f; font-weight: 750; }
+.cartao-item .etiqueta-item.devolvido { color: #8a5b12; }
+.acoes-item { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.acoes-item button { padding: 8px 10px; font-size: .86rem; margin: 0; }
+.botoes-form { display: flex; flex-wrap: wrap; gap: 9px; }
+@media (max-width: 670px) { .filtros, .lista-itens { grid-template-columns: 1fr; } }
