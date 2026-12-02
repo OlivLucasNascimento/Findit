@@ -1,0 +1,180 @@
+/* FindIt — tema universitário claro, com acentos laranja.                        */
+/* Extensão visual de /estilos.css: não altera os IDs, a API ou a autenticação.    */
+:root {
+  color-scheme: light;
+  --tinta: #202d3a;
+  --secundario: #586473;
+  --verde: #d65c16;
+  --verde-escuro: #ae430c;
+  --verde-claro: #fff0e6;
+  --borda: #eaded5;
+  --fundo: #fff8f3;
+  --branco: #ffffff;
+  --erro: #a52d34;
+  --sucesso: #14734e;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: 'Segoe UI', Inter, system-ui, -apple-system, Arial, sans-serif;
+}
+html {scroll-padding-top: 104px;}
+body {
+  background: radial-gradient(ellipse 45% 18% at 94% 6%, #ffe7d6 0%, transparent 80%),
+              linear-gradient(180deg, #fffaf5 0%, #f9f5f1 53%, #fffdfb 100%);
+  color: var(--tinta); min-height: 100vh;
+}
+::selection { background: #f8bd92; color: #2b1b0f; }
+:focus-visible { outline: 3px solid #cd570f; outline-offset: 3px; }
+.pular-conteudo {color:#47200a; background:#ffe2cc;}
+
+/* Barra branca: FindIt em primeiro plano. */
+.barra-topo {
+  background: rgba(255,255,255,.96);
+  border-bottom: 1px solid #ecd9ca;
+  box-shadow: 0 4px 22px rgba(51,35,22,.06);
+}
+.barra-topo::after {
+  content: ''; display: block; height: 3px;
+  background: linear-gradient(90deg, #e46b1e 0, #f7b179 42%, transparent 82%);
+}
+.barra-conteudo { min-height: 76px; width: min(1180px, calc(100% - 36px)); gap: 20px; }
+.marca { color: #202b34; font-size: 1.44rem; font-weight: 850; letter-spacing: -.055em; }
+.marca-simbolo {
+  color: #fff; background: linear-gradient(135deg,#f7924f,#ca4c08);
+  box-shadow: 0 4px 14px rgba(216,93,19,.19); border-radius: 12px 12px 12px 3px;
+}
+.marca-destaque { color: #d45b14; }
+.navegacao { margin-left: auto; }
+.navegacao a { color: #303a45; border: 1px solid transparent; }
+.navegacao a:hover,.navegacao a:focus-visible { background:#fff0e5; color:#aa450d; border-color:#f1c6a9; }
+.container { width: min(1180px, calc(100% - 36px)); padding-top: 27px; }
+
+/* Hero mantém uma faixa institucional mais intensa, contrastando com a página clara. */
+.cabecalho {
+  min-height: 328px; grid-template-columns: 1.3fr 1fr;
+  background: radial-gradient(circle at 83% 48%, rgba(249,163,98,.25), transparent 44%),
+              linear-gradient(122deg,#282932 0%, #473126 60%, #763915 100%);
+  color: #fff; border:1px solid #92512d; border-radius: 23px;
+  box-shadow: 0 17px 42px rgba(86,44,22,.12); isolation: isolate;
+}
+.cabecalho::before {
+  content:''; position:absolute; z-index:-1; inset:0 0 0 auto; width:46%;
+  clip-path:polygon(49% 0,100% 0,100% 100%,9% 100%);
+  background:linear-gradient(145deg,rgba(255,168,102,.19),rgba(130,55,20,.10));pointer-events:none;
+}
+.cabecalho::after { border-color:rgba(255,186,122,.20); }
+.hero-texto { position:relative; z-index:2; }
+h1 { font-weight:850; color:#fff; }
+h1 em { color:#ffc18f; }
+.etapa,.hero-contexto-universitario { color:#ffd2af; }
+.ponto-vivo { background:#ffb777; box-shadow:0 0 0 4px rgba(255,183,119,.12); }
+.subtitulo { color:#ffe0c7; }
+.hero-descricao { color:#f5e9e0; }
+.botao-link { color:#321a0b; background:linear-gradient(135deg,#ffd1a8,#f7a064); border:1px solid #ffd6ba;box-shadow:0 6px 17px rgba(43,20,10,.12); }
+.botao-link:hover { color:#321a0b; background:#ffe0c1; }
+.botao-link-secundario { background:rgba(255,255,255,.08); color:#fff; border:1px solid #d1ac90; box-shadow:none; }
+.botao-link-secundario:hover { color:#fff; background:rgba(255,255,255,.16); }
+.circulo-ilustracao {background:rgba(255,196,144,.12);border-color:rgba(255,218,179,.25);}
+.hero-ilustracao p {color:#f4dfcd;}
+.circulo-ilustracao svg rect:nth-of-type(1) { fill:#fff1e5; }
+.circulo-ilustracao svg rect:nth-of-type(2) { fill:#fff;stroke:#eab58c; }
+.circulo-ilustracao svg rect:nth-of-type(3) { fill:#ecb48a; }
+.circulo-ilustracao svg rect:nth-of-type(4) { fill:#f4d7bd; }
+.circulo-ilustracao svg circle:nth-of-type(1) { fill:#e67829; }
+.circulo-ilustracao svg circle:nth-of-type(2) { fill:#ffc587;stroke:#61331c; }
+.circulo-ilustracao svg path:nth-of-type(2), .circulo-ilustracao svg path:nth-of-type(3) {stroke:#63371e;}
+
+/* Formulários e cartões claros, com contornos sutis e textos escuros. */
+.painel,.resumo-bloco,.passos article { background:#fff; border:1px solid var(--borda);box-shadow:0 7px 25px rgba(70,45,25,.055); }
+.painel h2,.painel h3,.como-funciona h2,.passos h3 { color:#26313e; }
+.secao-etiqueta { color:#b84c13; }
+.ajuda,.nota,.estado,.passos p,.resumo-legenda { color:#5a6875; }
+.status-api { background:#fff; border-left:4px solid #36a878; }
+.status-api p {color:#5d6b75;}
+.indicador-conexao {background:#2eb780;box-shadow:0 0 0 5px #dff7ec;}
+.indicador-conexao.conexao-erro {background:#c94c4c;box-shadow:0 0 0 5px #ffe9e9;}
+.resumo-bloco { border-top:3px solid #e78647; padding:15px 19px; }
+.resumo-numero { color:#bf4a0d; font-size:1.75rem; }
+.resumo-bloco > span:last-child {color:#5b6774;}
+label { color:#273443; }
+input,select,textarea { background:#fff; border:1px solid #cfc9c4; border-radius:10px;color:#26313e; caret-color:#d15c15; }
+input::placeholder,textarea::placeholder {color:#737f8a;}
+input:hover,select:hover,textarea:hover {border-color:#d59062;}
+input:focus,select:focus,textarea:focus {border-color:#d76b25;outline:2px solid #ffdfc9;outline-offset:1px;}
+button {color:#fff; background:linear-gradient(135deg,#e8772c,#c9520e);border:1px solid #cb5b1a;box-shadow:0 3px 9px rgba(120,50,13,.10);}
+button:hover {background:#aa410b;color:#fff;}
+.botao-secundario {background:#fff0e5;color:#964010;border:1px solid #f1cfb5;box-shadow:none;}
+.botao-secundario:hover {background:#ffe0cb;color:#76310d;}
+.estado[data-tipo="erro"] {color:#a52d34;background:#fff1f0;border-left-color:#a52d34;}
+.estado[data-tipo="sucesso"] {color:#13714b;}
+.estado[data-ux="carregando"] {color:#99501f;}
+.estado[data-ux="carregando"]::before {border-color:#e8d0c0;border-top-color:#cf5b1b;}
+.painel-sessao {border-left:4px solid #dc752e;}
+.cartao-item,.cartao-solicitacao {background:#fffcfa;border:1px solid #eddfd4;color:#24323e;position:relative;}
+.cartao-item::before {content:'';position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#e78136,rgba(231,129,54,.1));border-radius:13px 13px 0 0;}
+.cartao-item:hover {border-color:#e4a574;box-shadow:0 12px 30px rgba(92,51,23,.11);transform:translateY(-1px);}
+.cartao-item h3 {color:#26313e;}
+.meta-item {color:#616f7b;}
+.etiqueta-item {background:#e6f6ed;color:#0b6745;border:1px solid #c9e6d7;}
+.etiqueta-item.devolvido,.cartao-item .etiqueta-item.devolvido {background:#fff0df;color:#90500d;border-color:#f2d4af;}
+#form-solicitacao {background:#fff6ee;border-color:#f1d5bf;}
+.nome-alvo {color:#a84c16;}
+.numero-passo {background:#fff0e5;color:#ac470e;border:1px solid #f4d4bd;}
+.rodape {border-top-color:#e4d9ce;color:#5f6b75;}
+.rodape strong {color:#ba4c11;}
+
+
+@media (max-width:950px) {
+  .barra-conteudo {flex-wrap:wrap;justify-content:space-between;}
+  .navegacao {order:3;width:100%;justify-content:flex-start;margin:0;padding-bottom:8px;}
+}
+@media (max-width:850px) {
+  .cabecalho {grid-template-columns:1fr;}
+  .cabecalho::before {width:65%;opacity:.35;}
+  .barra-conteudo {min-height:auto;}
+}
+@media (max-width:690px) {
+  .barra-conteudo,.container {width:min(100% - 26px,1180px);}
+  .cabecalho {padding:30px 22px;min-height:auto;}
+  .cabecalho::before {display:none;}
+  .navegacao {width:100%;justify-content:center;gap:2px 8px;}
+  .navegacao a {font-size:.79rem;}
+  .resumo-bloco {padding:11px;}
+  .resumo-numero {font-size:1.4rem;}
+}
+@media (max-width:380px) {
+  .marca {font-size:1.17rem;}.marca-simbolo {width:29px;height:29px;}
+  .navegacao a {font-size:.72rem;}
+}
+@media (prefers-reduced-motion:reduce) {.cartao-item:hover {transform:none;}}
+
+/* Uma unica logo institucional, discreta, ao lado da marca FindIt.
+   Sem a faixa "Referência acadêmica" e sem repetição no rodapé. */
+.logo-uni-unica {
+  flex: 0 0 auto;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 42px;
+  height: 44px;
+  margin-left: 8px;
+  padding-left: 13px;
+  border-left: 1px solid #e7d8ca;
+  text-decoration: none;
+  border-radius: 0;
+}
+.logo-uni-unica img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.logo-uni-unica:hover img { filter: brightness(.94); }
+.logo-uni-unica:focus-visible { outline: 3px solid #d65c1a; outline-offset: 3px; }
+@media (max-width:950px) {
+  .logo-uni-unica { margin-left: auto; }
+  .navegacao { order: 3; }
+}
+@media (max-width:380px) {
+  .logo-uni-unica { min-width:34px; height:36px; padding-left:8px; margin-left:0; }
+  .logo-uni-unica img { width:28px; height:28px; }
+}
