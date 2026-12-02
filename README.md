@@ -2,7 +2,7 @@
 # FindIt — Sistema Web de Achados e Perdidos
 
 **Disciplina:** Linguagens e Tecnologias para Desenvolvimento WEB — AP2 (projeto individual).  
-**Status atual:** **ETAPA 4**: autenticação, relatório, CRUD de itens, devolução protegida e solicitações de devolução com RN02 transacional, listas privadas e interface integrada. Restam revisão de experiência, testes finais e entrega.  
+**Status atual:** **Etapa 7 — preparação da entrega final.** Implementados cadastro/login JWT, controle de papéis, relatório administrativo, gerenciamento de itens (RN01), solicitações de devolução (RN02), interface responsiva e tema claro com detalhes em laranja. Na revisão local: **22 testes aprovados, 0 falhas**; `npm audit` não identificou vulnerabilidades conhecidas. Ainda falta integrar a versão final à `main` e registrar a entrega no AVA.
 **Prazo de entrega no AVA:** 07/12/2026, até 23h59.
 
 ## 1. O que o sistema faz e regra principal
@@ -38,7 +38,7 @@ npm run seed
 npm start
 ```
 
-Abra **http://localhost:3000**. A tela deve informar `Servidor e banco conectados.` Acesse **http://localhost:3000/api/saude** e confira o JSON `{ "status": "ok", "projeto": "FindIt", "etapa": 4 }`. Use os formulários de cadastro e login na própria página.
+Abra **http://localhost:3000**. A tela deve informar `Servidor e banco conectados.` Acesse **http://localhost:3000/api/saude** e confira os campos `status` e `projeto` da resposta. Use os formulários de cadastro e login na própria página.
 
 O banco local `findit.db` é criado automaticamente pelo seed e fica fora do Git. `npm run seed` pode ser executado novamente sem duplicar os dados de demonstração.
 
@@ -67,7 +67,7 @@ O banco local `findit.db` é criado automaticamente pelo seed e fica fora do Git
 - Relações e escolhas: [`docs/MODELO_DADOS.md`](docs/MODELO_DADOS.md).
 - JOIN com usuarios, LEFT JOIN com solicitacoes e agregacao COUNT/GROUP BY ja implementados em `dados/itens.js`; exemplos adicionais: [`dados/consultas_exemplo.sql`](dados/consultas_exemplo.sql).
 
-## 9. Regras de negócio e onde ficarão
+## 9. Regras de negócio implementadas
 1. **RN01 — só o cadastrante marca o item como devolvido:** **implementada** em `servicos/itens.js`, usando ID obtido do JWT; violação retorna 403. A mudança de status e o encerramento de pedidos pendentes ocorrem em transação.
 2. **RN02 — item devolvido não recebe novas solicitações:** **implementada** em `servicos/solicitacoes.js` e `dados/solicitacoes.js`, com transação `IMMEDIATE`; violação retorna HTTP 409. Pedidos duplicados também recebem HTTP 409 (UNIQUE).
 
@@ -101,7 +101,7 @@ Mesmo em trabalho individual, usar `main` (versão estável), `develop` (integra
 Ao terminar **todas** as etapas, colocar a versão final em `main`, criar a tag `ap2-entrega`, enviar a tag para o remoto e preencher o **formulário da AP2 no AVA** com repositório, hash do último commit e tema/regra principal.
 
 ## 13. Limitações atuais e previstas
-- **Agora:** autenticação, relatório, CRUD e solicitações implementados; validar testes completos e revisar a documentação de entrega.
+- **Atual:** autenticação, relatório, CRUD de itens, solicitações, interface responsiva e testes automatizados concluídos. Falta finalizar o processo de entrega na `main` e no AVA.
 - **MVP acadêmico:** não inclui upload de fotos, chat, e-mail, verificação de identidade física ou rastreamento de localização.
 - Em uma implantação real, as credenciais demonstrativas devem ser removidas e o projeto deve usar HTTPS e segredo JWT forte.
 
@@ -119,7 +119,7 @@ node --test testes/autenticacao.test.js
 
 Os testes usam banco temporário separado e verificam: cadastro, papel fixo, senha em hash, email duplicado, credenciais inválidas, JWT e proteção do relatório.
 
-**Pendências:** executar testes automatizados completos, revisar usabilidade e preparar a entrega no GitHub.
+**Próximos passos:** revisar a documentação, repetir os testes após alterações e preparar o merge final para `main`.
 
 ## 15. Etapa 3 — gerenciamento de itens encontrados
 
@@ -154,3 +154,21 @@ node --test testes/autenticacao.test.js testes/itens.test.js testes/solicitacoes
 ```
 
 Os testes utilizam bancos temporários e não alteram `findit.db`. Confirme localmente o resumo `fail 0` antes do commit. Não execute `npm run seed` para corrigir testes; o seed apenas cria exemplos no banco local.
+
+## 17. Etapas 5 e 6 — interface e revisão de segurança
+
+- **Interface:** página inicial responsiva, busca, itens encontrados, gerenciamento de solicitações e indicadores de estado.
+- **Identidade visual:** fundo claro, detalhes em laranja, banner grafite e um único símbolo da UniCatólica no cabeçalho. O FindIt é um projeto acadêmico independente, sem vínculo de serviço oficial. Veja [`docs/IDENTIDADE_VISUAL.md`](docs/IDENTIDADE_VISUAL.md).
+- **Segurança:** revisão de permissões, regras RN01/RN02 e proteção dos arquivos locais; 22 testes automatizados aprovados e nenhuma vulnerabilidade conhecida no `npm audit` realizado. Veja [`docs/REVISAO_SEGURANCA.md`](docs/REVISAO_SEGURANCA.md).
+
+Execute os testes com:
+
+```powershell
+node --test testes/autenticacao.test.js testes/itens.test.js testes/solicitacoes.test.js testes/interface.test.js
+```
+
+As contas demonstrativas são apenas para testes locais. Não publique o banco SQLite, o segredo JWT ou credenciais de demonstração conhecidas.
+
+## 18. Entrega final da AP2
+
+Após revisar o código e os documentos, abra um Pull Request de `develop` para `main`, confira o merge, execute os testes na versão final e crie a tag `ap2-entrega` **somente depois do merge**. Entregue no AVA o link do repositório, o hash do commit final e a descrição da regra RN01, conforme as exigências do professor.

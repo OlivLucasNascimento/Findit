@@ -2,7 +2,7 @@
   "name": "findit",
   "version": "1.0.0",
   "private": true,
-  "description": "FindIt - aplicacao academica de achados e perdidos, etapa 1",
+  "description": "FindIt - sistema academico de achados e perdidos com autenticacao, itens e solicitacoes",
   "main": "app.js",
   "engines": {
     "node": ">=20"

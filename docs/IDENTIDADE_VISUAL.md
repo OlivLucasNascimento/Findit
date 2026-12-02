@@ -1,19 +1,22 @@
-# FindIt — Adaptação de identidade visual universitária
+# FindIt — Identidade visual universitária
 
-O FindIt utiliza tema noturno (grafite, branco e laranja) inspirado nas cores e no ambiente visual do Centro Universitário Católica de Quixadá (UniCatólica).
+O FindIt utiliza **fundo claro**, cartões brancos, **detalhes em laranja** e um banner principal em grafite. A combinação é inspirada no ambiente visual da UniCatólica, mas a marca **FindIt** permanece a identidade principal do projeto.
 
-A marca **FindIt** é a identidade principal do projeto. A assinatura **UniCatólica** no cabeçalho e a referência no rodapé são usadas como contextualização acadêmica; o site **não é um serviço oficial ou endossado pela instituição**.
+A interface exibe **um único símbolo da UniCatólica no cabeçalho**, ao lado do FindIt. O rodapé não contém bloco de referência institucional. Trata-se de **projeto acadêmico independente**, não de serviço oficial ou endossado pela universidade.
 
-## Origem do símbolo
+## Símbolo institucional
 
-- Fonte institucional: https://unicatolicaquixada.edu.br/institucional/identidade-visual/
-- Imagem publicada pela instituição: https://unicatolicaquixada.edu.br/wp-content/uploads/2024/12/Simbolo-Uni-Padrao.png
+- Referência institucional: https://unicatolicaquixada.edu.br/institucional/identidade-visual/
+- Arquivo local: `publico/imagens/simbolo-unicatolica.png`
+- O símbolo é servido localmente pelo projeto, sem depender de URL externa durante a execução.
 
-A imagem é incorporada por endereço remoto e exibida sem modificação. O carregamento exige acesso à internet. Para publicação pública, confira as orientações de uso de marca da instituição e obtenha autorização quando necessário.
+Para uso público da marca, consulte as orientações e as autorizações eventualmente exigidas pela instituição.
 
-## Arquivos alterados
+## Arquivos envolvidos
 
-- `publico/index.html` — assinatura acadêmica, chamada contextual e rodapé.
-- `publico/tema-unicatolica.css` — paleta, hierarquia visual, cabeçalho/rodapé e responsividade.
+- `publico/index.html` — identidade no cabeçalho e seções da página.
+- `publico/tema-unicatolica.css` — cores, componentes, responsividade e contraste.
+- `publico/logo-unicatolica.js` — comportamento visual da logo.
+- `publico/imagens/simbolo-unicatolica.png` — imagem local.
 
-Nenhuma regra de negócio, rota, autenticação ou banco de dados é alterado por este pacote.
+Esta adaptação é visual. As regras RN01/RN02, a autenticação JWT, a API e o banco de dados permanecem inalterados.

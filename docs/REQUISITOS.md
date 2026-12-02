@@ -45,9 +45,9 @@ Permitir que pessoas registrem objetos encontrados e que interessados solicitem 
 4. O banco impede um pedido duplicado pela restrição `UNIQUE`.
 5. O relatório usa `JOIN` e uma consulta de agregação `COUNT`.
 
-## Situação após a Etapa 4
+## Situação antes da entrega final
 - **Concluído:** cadastro/login JWT, dois papéis, CRUD de itens, listagem com JOIN/COUNT, RN01, criação e consultas de solicitações e RN02 no servidor.
 - **RN02 transacional:** `servicos/solicitacoes.js` valida item `disponivel` e `dados/solicitacoes.js` verifica/grava com transação `IMMEDIATE`; solicitações duplicadas retornam HTTP 409 pela restrição UNIQUE.
 - **Privacidade e IDOR:** somente solicitante ou cadastrante veem um pedido; as listas filtram os dados pela identidade do JWT, sem aceitar IDs de terceiros em parâmetros.
 - **Encerramento:** devolução de item próprio fecha todas as solicitações pendentes na mesma transação (`servicos/itens.js`).
-- **Ainda pendente:** revisão visual, testes completos, documentação final e fluxo de entrega/merge para `main` nas próximas etapas.
+- **Etapas 5 e 6 concluídas:** interface responsiva e tema claro com detalhes em laranja, revisão de segurança documentada, 22 testes automatizados aprovados e `npm audit` sem vulnerabilidades conhecidas. **Pendente:** finalizar documentação, integrar à `main` e registrar a entrega no AVA.
