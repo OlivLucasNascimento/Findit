@@ -17,10 +17,10 @@ itens    (id PK) 1 ────── N solicitacoes (item_id FK)
 
 ### Regras que exigem lógica na camada de serviços
 - **RN01:** o banco armazena o cadastrante; quem pode mudar status é decidido comparando este valor ao ID autenticado. A tabela sozinha não conhece o JWT.
-- **RN02:** antes de criar solicitação, o serviço verifica o status `disponivel`; a operação deve ser transacional para resistir a atualizações simultâneas.
+- **RN02:** antes de criar solicitação, o serviço verifica o status `disponivel`; a operação usa transação `IMMEDIATE` para resistir a solicitações ou devoluções simultâneas (implementada na Etapa 4).
 
 ### Observações
-- Por ser SQLite, usamos `TEXT` com datas ISO para `data_encontro`; o servidor validará a data em formato `AAAA-MM-DD`.
+- Por ser SQLite, usamos `TEXT` com datas ISO para `data_encontro`; o servidor valida a data em formato `AAAA-MM-DD`.
 - As FKs são habilitadas com `PRAGMA foreign_keys = ON` em cada conexão.
 - `UNIQUE(item_id, solicitante_id)` é uma restrição adicional contra solicitação duplicada.
 - `dados/schema.sql` é a fonte executável do esquema; `dados/consultas_exemplo.sql` contém JOIN e agregação para demonstração.

@@ -1,24 +1,201 @@
 <!doctype html>
-<!-- FindIt - pagina inicial demonstrativa (camada front-end, etapa 1). -->
+<!-- FindIt - interface responsiva da AP2, etapa 5. Os IDs são contratos com publico/app.js. -->
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="FindIt: cadastre objetos encontrados e solicite devoluções de forma simples e segura." />
   <title>FindIt | Achados e Perdidos</title>
   <link rel="stylesheet" href="/estilos.css" />
+  <link rel="stylesheet" href="/tema-unicatolica.css" />
   <script src="/app.js" defer></script>
+  <script src="/experiencia.js" defer></script>
+  <script src="/logo-unicatolica.js" defer></script>
 </head>
 <body>
-  <main class="container">
-    <p class="etapa">PROJETO ACADÊMICO · ETAPA 1</p>
-    <h1>FindIt</h1>
-    <p class="subtitulo">Achados e Perdidos</p>
-    <p>Estrutura do projeto criada. Nesta etapa, o objetivo é verificar que o servidor e o banco de dados iniciam corretamente.</p>
-    <section class="painel" aria-live="polite">
-      <h2>Estado da API</h2>
-      <p id="estado-api">Verificando conexão...</p>
+  <a class="pular-conteudo" href="#painel-itens">Pular para os itens encontrados</a>
+  <div class="barra-topo">
+    <div class="barra-conteudo">
+      <a class="marca" href="#inicio" aria-label="FindIt - voltar ao início">
+        <span class="marca-simbolo" aria-hidden="true">F</span><span>Find<span class="marca-destaque">It</span></span>
+      </a>
+      <a class="logo-uni-unica" href="https://unicatolicaquixada.edu.br/" target="_blank" rel="noopener noreferrer" aria-label="Conheça a UniCatólica (abre em nova aba)" title="UniCatólica — referência visual">
+        <img class="logo-unicatolica" src="/imagens/simbolo-unicatolica.png" alt="Símbolo da UniCatólica" width="34" height="34" decoding="async" />
+      </a>
+      <nav class="navegacao" aria-label="Navegação principal">
+        <a href="#painel-itens">Explorar itens</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#painel-autenticacao" id="atalho-conta">Entrar / Criar conta</a>
+        <a href="#painel-formulario-item" id="atalho-publicar" hidden>Publicar item</a>
+      </nav>
+    </div>
+  </div>
+
+  <main class="container" id="inicio">
+    <header class="cabecalho" aria-labelledby="titulo-pagina">
+      <div class="hero-texto">
+        <p class="etapa"><span class="ponto-vivo" aria-hidden="true"></span> PROJETO ACADÊMICO · AP2 2026</p>
+        <h1 id="titulo-pagina">O que foi perdido pode <em>ser encontrado.</em></h1>
+        <p class="subtitulo">FindIt · Achados e Perdidos</p>
+        <p class="hero-descricao">Um lugar para reunir objetos encontrados, conectar pessoas e organizar devoluções com segurança.</p>
+        <p class="hero-contexto-universitario">Feito para conectar pessoas no ambiente universitário.</p>
+        <div class="hero-acoes">
+          <a class="botao-link" href="#painel-itens">Explorar objetos <span aria-hidden="true">→</span></a>
+          <a class="botao-link botao-link-secundario" href="#como-funciona">Entenda como funciona</a>
+        </div>
+      </div>
+      <div class="hero-ilustracao" aria-hidden="true">
+        <div class="circulo-ilustracao">
+          <svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+            <rect x="35" y="38" width="170" height="166" rx="27" fill="#EAF6F0"/>
+            <rect x="60" y="56" width="120" height="111" rx="16" fill="white" stroke="#98CAB8" stroke-width="3"/>
+            <rect x="83" y="75" width="72" height="11" rx="5" fill="#C2E2D5"/>
+            <rect x="83" y="94" width="50" height="8" rx="4" fill="#E3F1EB"/>
+            <circle cx="126" cy="133" r="24" fill="#0C7664"/>
+            <path d="M126 118V148M111 133H141" stroke="white" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="177" cy="173" r="28" fill="#F4B963" stroke="#064E45" stroke-width="6"/>
+            <path d="M198 195L215 212" stroke="#064E45" stroke-width="8" stroke-linecap="round"/>
+            <path d="M47 172C61 166 70 160 80 152" stroke="#116C5D" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 10"/>
+          </svg>
+        </div>
+        <p>Encontrar. Solicitar. Devolver.</p>
+      </div>
+    </header>
+
+    <section class="painel status-api" aria-live="polite" aria-label="Estado do serviço">
+      <div class="indicador-conexao" aria-hidden="true"></div>
+      <div>
+        <h2>Conexão com a API</h2>
+        <p id="estado-api">Carregando...</p>
+      </div>
     </section>
-    <p class="nota">Cadastro, login, listagem de itens e solicitações serão desenvolvidos nas próximas etapas.</p>
+
+    <section class="resumo-busca" aria-label="Resumo dos itens exibidos na pesquisa">
+      <div class="resumo-bloco"><span id="resumo-exibidos" class="resumo-numero">—</span><span>Itens exibidos</span></div>
+      <div class="resumo-bloco"><span id="resumo-disponiveis" class="resumo-numero">—</span><span>Disponíveis</span></div>
+      <div class="resumo-bloco"><span id="resumo-devolvidos" class="resumo-numero">—</span><span>Devolvidos</span></div>
+      <p class="resumo-legenda">Os indicadores refletem somente os itens da busca atual.</p>
+    </section>
+
+    <div class="grade grade-autenticacao" id="painel-autenticacao">
+      <section class="painel">
+        <p class="secao-etiqueta">JÁ TEM CONTA?</p>
+        <h2>Entrar no FindIt</h2>
+        <p class="ajuda">Use sua conta ou uma das contas fictícias de demonstração.</p>
+        <form id="form-login">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" placeholder="seuemail@exemplo.com" required />
+          <label for="login-senha">Senha</label>
+          <input id="login-senha" name="senha" type="password" autocomplete="current-password" required />
+          <button type="submit">Fazer login</button>
+        </form>
+        <p id="estado-login" class="estado" role="status" aria-live="polite">Preencha o formulário.</p>
+      </section>
+
+      <section class="painel">
+        <p class="secao-etiqueta">NOVO POR AQUI?</p>
+        <h2>Criar conta</h2>
+        <p class="ajuda">É gratuito e rápido. Novas contas recebem o perfil de usuário comum.</p>
+        <form id="form-cadastro">
+          <label for="cadastro-nome">Nome</label>
+          <input id="cadastro-nome" name="nome" minlength="2" maxlength="100" autocomplete="name" required />
+          <label for="cadastro-email">E-mail</label>
+          <input id="cadastro-email" name="email" type="email" autocomplete="email" required />
+          <label for="cadastro-senha">Senha (mínimo de 8 caracteres)</label>
+          <input id="cadastro-senha" name="senha" type="password" minlength="8" autocomplete="new-password" required />
+          <button type="submit">Cadastrar</button>
+        </form>
+        <p id="estado-cadastro" class="estado" role="status" aria-live="polite">Preencha o formulário.</p>
+      </section>
+    </div>
+
+    <section id="painel-usuario" class="painel painel-sessao" hidden>
+      <div class="linha-topo">
+        <div><p class="secao-etiqueta">SUA ÁREA</p><h2>Minha sessão</h2></div>
+        <button id="botao-sair" type="button" class="botao-secundario">Sair da conta</button>
+      </div>
+      <p id="usuario-atual" aria-live="polite"></p>
+      <button id="botao-admin" type="button" hidden>Consultar relatório administrativo</button>
+      <p id="estado-admin" class="estado" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="painel-itens" class="painel" aria-labelledby="titulo-itens">
+      <div class="linha-topo linha-secao">
+        <div><p class="secao-etiqueta">EXPLORE A COMUNIDADE</p><h2 id="titulo-itens">Itens encontrados</h2></div>
+        <button id="botao-recarregar" type="button" class="botao-secundario">Atualizar lista</button>
+      </div>
+      <p class="ajuda">Todos podem consultar os itens. Faça login para publicar um objeto ou pedir uma devolução.</p>
+      <form id="form-filtro" class="filtros" role="search">
+        <div><label for="filtro-busca">Pesquisar por nome</label><input id="filtro-busca" name="busca" placeholder="Ex.: chaveiro, carteira" maxlength="80" /></div>
+        <div><label for="filtro-status">Situação</label><select id="filtro-status" name="status"><option value="">Todos os itens</option><option value="disponivel">Disponíveis</option><option value="devolvido">Devolvidos</option></select></div>
+        <button type="submit">Buscar</button>
+      </form>
+      <p id="estado-itens" role="status" class="estado" aria-live="polite">Carregando itens...</p>
+      <div id="lista-itens" class="lista-itens" aria-live="polite"></div>
+    </section>
+
+    <section id="painel-solicitacoes" class="painel" hidden aria-labelledby="titulo-solicitacoes">
+      <p class="secao-etiqueta">ACOMPANHE SEUS PEDIDOS</p>
+      <h2 id="titulo-solicitacoes">Solicitações de devolução</h2>
+      <p class="ajuda">Envie uma solicitação para um objeto de outra pessoa e acompanhe os pedidos enviados e recebidos.</p>
+      <form id="form-solicitacao" hidden>
+        <p id="nome-item-solicitacao" class="nome-alvo"></p>
+        <input id="solicitacao-item-id" type="hidden" />
+        <label for="solicitacao-mensagem">Por que você acredita que o objeto é seu?</label>
+        <textarea id="solicitacao-mensagem" minlength="5" maxlength="500" rows="3" required placeholder="Descreva características que ajudem a identificar o objeto."></textarea>
+        <div class="botoes-form">
+          <button id="botao-enviar-solicitacao" type="submit">Enviar solicitação</button>
+          <button id="botao-cancelar-solicitacao" type="button" class="botao-secundario">Cancelar</button>
+        </div>
+      </form>
+      <p id="estado-solicitacao" role="status" class="estado" aria-live="polite">Selecione um item disponível para solicitar a devolução.</p>
+      <div class="grade grade-solicitacoes">
+        <div>
+          <div class="linha-topo"><h3>Minhas solicitações</h3><button id="atualizar-solicitacoes" type="button" class="botao-secundario">Atualizar</button></div>
+          <p id="estado-minhas" class="estado" role="status" aria-live="polite"></p>
+          <div id="lista-minhas" class="lista-solicitacoes"></div>
+        </div>
+        <div>
+          <h3>Solicitações recebidas</h3>
+          <p id="estado-recebidas" class="estado" role="status" aria-live="polite"></p>
+          <div id="lista-recebidas" class="lista-solicitacoes"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="painel-formulario-item" class="painel" hidden aria-labelledby="titulo-formulario-item">
+      <p class="secao-etiqueta">FAÇA PARTE DO FINDIT</p>
+      <h2 id="titulo-formulario-item">Cadastrar item encontrado</h2>
+      <p class="ajuda">Dê detalhes que ajudem outra pessoa a reconhecer o objeto.</p>
+      <form id="form-item">
+        <input id="item-id" type="hidden" />
+        <label for="item-titulo">Nome do objeto</label>
+        <input id="item-titulo" maxlength="120" minlength="3" required placeholder="Ex.: Chaveiro azul" />
+        <label for="item-descricao">Descrição</label>
+        <textarea id="item-descricao" maxlength="1000" minlength="5" rows="3" required placeholder="Cor, características e detalhes do objeto"></textarea>
+        <label for="item-local">Local onde foi encontrado</label>
+        <input id="item-local" maxlength="120" minlength="3" required placeholder="Ex.: Biblioteca" />
+        <label for="item-data">Data em que foi encontrado</label>
+        <input id="item-data" type="date" required />
+        <div class="botoes-form"><button type="submit" id="botao-salvar-item">Cadastrar item</button><button type="button" id="botao-cancelar-edicao" class="botao-secundario" hidden>Cancelar edição</button></div>
+      </form>
+      <p id="estado-form-item" role="status" class="estado" aria-live="polite">Preencha os dados do item.</p>
+    </section>
+
+    <section class="como-funciona" id="como-funciona" aria-labelledby="titulo-como-funciona">
+      <p class="secao-etiqueta">SIMPLES, DO INÍCIO AO FIM</p>
+      <h2 id="titulo-como-funciona">Como funciona</h2>
+      <div class="grade passos">
+        <article><span class="numero-passo">01</span><h3>Encontre ou procure</h3><p>Cadastre um objeto encontrado ou pesquise pela lista pública.</p></article>
+        <article><span class="numero-passo">02</span><h3>Peça a devolução</h3><p>Envie uma mensagem para quem cadastrou o item, sem expor dados de outros usuários.</p></article>
+        <article><span class="numero-passo">03</span><h3>Conclua com segurança</h3><p>Somente o responsável pelo cadastro pode marcar o item como devolvido.</p></article>
+      </div>
+    </section>
+    <footer class="rodape">
+      <span><strong>FindIt</strong> · Projeto acadêmico de desenvolvimento web</span>
+      <span>RN01: devolução pelo cadastrante · RN02: sem novos pedidos para itens devolvidos</span>
+    </footer>
   </main>
 </body>
 </html>
